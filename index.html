@@ -127,6 +127,7 @@ svg .val{font:700 13px var(--disp);fill:var(--ink)}
 #view.enter svg .cell{animation:fade .5s ease both}
 .ring .arc{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
 svg.ring.pop{animation:pop .5s ease}
+.ver{text-align:center;font-size:12px;color:var(--mute);padding:2px 0 6px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-weight:600;font-size:14.5px;padding:11px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1);z-index:20;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .spark{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
@@ -489,7 +490,7 @@ function restore(file){
 }
 function render(){
   const v=$('#view');v.classList.toggle('enter',enter);enter=false;
-  v.innerHTML=tab==='train'?vTrain():tab==='food'?vFood():tab==='progress'?vProgress():vToday();
+  v.innerHTML=(tab==='train'?vTrain():tab==='food'?vFood():tab==='progress'?vProgress():vToday())+'<div class="ver">Athlete Log · version 3</div>';
   const arc=v.querySelector('.arc');
   if(arc){const to=arc.dataset.to,d=to.split(' ')[0];
     if(d!==lastDash){const up=lastDash!=='0'&&parseFloat(d)>parseFloat(lastDash);lastDash=d;
@@ -612,7 +613,9 @@ function start(saved){
   render();
   if(saved&&saved.sheet&&saved.sheet.f){sheet=saved.sheet;paintSheet()}
   localOnly=true;dirty.clear();paintStatus();
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let re=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re&&!sheet){re=true;location.reload()}});
+    navigator.serviceWorker.register('sw.js').then(r=>{if(r&&r.update)r.update()}).catch(()=>{})}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 const hot=window.claude&&window.claude.hot;
